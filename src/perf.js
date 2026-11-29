@@ -192,7 +192,11 @@ export function createPerfMonitor(options = {}) {
     totalFrames += 1;
     checkPanic(ts);
     evaluate(ts);
-    if (hudEl && ts - lastHudTs > cfg.hudIntervalMs) {
+    // 注意：这里判 cfg.debug 而不是 hudEl —— hudEl 原先只在 renderHud() 里惰性创建，
+    // 而 renderHud() 的唯一调用点是 setLevel()（档位变化）。于是帧率正常、从不降档时
+    // hudEl 恒为 null，HUD 永不出现；偏偏答辩现场就是「帧率正常」这种场合（#82）。
+    // updateHud() → renderHud() 内部已做 `if (!cfg.debug) return` 与惰性创建，放开前置即可。
+    if (cfg.debug && ts - lastHudTs > cfg.hudIntervalMs) {
       lastHudTs = ts;
       updateHud();
     }
