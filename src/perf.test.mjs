@@ -179,3 +179,54 @@ test('reset() 清空采样与降档历史，回到 L0', () => {
   assert.equal(s.samples, 0);
   assert.equal(s.droppedAt.length, 0);
 });
+
+// #82：HUD 曾只在 setLevel() 里惰性创建，导致「帧率正常、从不降档」时 HUD 永不出现。
+// 答辩现场恰恰是帧率正常的那种场合。这两条锁死「debug 下无降档也要出 HUD」。
+
+function makeDocStub() {
+  const created = [];
+  const body = { appendChild(n) { created.push(n); } };
+  return {
+    created,
+    createElement(tag) {
+      return { tag, id: '', style: { cssText: '' }, textContent: '' };
+    },
+    body,
+  };
+}
+
+test('debug 模式下未降档也会创建 HUD（#82）', () => {
+  const doc = makeDocStub();
+  const prev = globalThis.document;
+  globalThis.document = doc;
+  try {
+    const p = createPerfMonitor({
+      debug: true, hudIntervalMs: 100,
+      warmupFrames: 0, warmupMs: 0,
+      evalIntervalMs: 999999, minSamples: 999999,
+    });
+    feed(p, 16.7, 60);            // 60fps 稳定，不降档
+    assert.equal(p.stats().droppedAt.length, 0, '本用例不应有降档');
+    const hud = doc.created.find((n) => n.id === 'perf-hud');
+    assert.ok(hud, 'debug 模式下即使不降档也必须创建 #perf-hud');
+    assert.match(hud.textContent, /L0/, 'HUD 应显示档位');
+    assert.match(hud.textContent, /fps/, 'HUD 应显示帧率');
+  } finally {
+    if (prev === undefined) delete globalThis.document;
+    else globalThis.document = prev;
+  }
+});
+
+test('debug 为假时永不创建 HUD', () => {
+  const doc = makeDocStub();
+  const prev = globalThis.document;
+  globalThis.document = doc;
+  try {
+    const p = createPerfMonitor({ debug: false, hudIntervalMs: 100, warmupFrames: 0, warmupMs: 0 });
+    feed(p, 16.7, 60);
+    assert.equal(doc.created.length, 0, 'debug 为假时不得创建任何 HUD 元素');
+  } finally {
+    if (prev === undefined) delete globalThis.document;
+    else globalThis.document = prev;
+  }
+});
