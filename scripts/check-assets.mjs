@@ -9,6 +9,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { scanTextureSlots } from './check-texture-slots.mjs';
 
 const MAX_SINGLE = 200 * 1024 * 1024;
 const MAX_TOTAL = 500 * 1024 * 1024;
@@ -93,4 +94,15 @@ if (problems.length) {
   console.error('\n修法：改后缀用 git mv 不重编码；或转码为后缀声明的格式。文件名改 ASCII。');
   process.exit(1);
 }
-console.log('[OK] 资产格式/体积/文件名全部合规');
+// 贴图槽位到位率（PR #111）：写了 file 却没落盘、且不在已知缺图清单里 → 与格式违规同等处理。
+// 只在这里调用，不再改 .github/workflows/check.yml —— PAT 缺 workflow scope，改不动 workflow。
+const slots = scanTextureSlots();
+console.log(`贴图槽位: ${slots.ok}/${slots.total} ok｜文字招牌 ${slots.sign}｜已知缺图 ${slots.known}｜未知缺失 ${slots.missing.length}`);
+for (const m of slots.missing) problems.push(`贴图槽位 ${m.id} 声明了 file 但文件不存在: ${m.file}`);
+
+if (problems.length) {
+  console.error(`\n[FAIL] ${problems.length} 项违规（含贴图槽位）：`);
+  for (const p of problems.slice(0, 40)) console.error('  ' + p);
+  process.exit(1);
+}
+console.log('[OK] 资产格式/体积/文件名 + 贴图槽位全部合规');
