@@ -1,46 +1,53 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>正弘城 3D 导览</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%230f172a'/><path d='M4 11V5l4 4 4-4v6' stroke='%2338bdf8' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
-    <link rel="stylesheet" href="/src/styles.css" />
-  </head>
-  <body>
-    <div id="app">
-      <canvas id="scene"></canvas>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="pragma" content="no-cache" />
+  <meta http-equiv="expires" content="0" />
+  <title>正弘城 3D 数智商圈 · 新建模</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%230f172a'/><path d='M4 11V5l4 4 4-4v6' stroke='%2338bdf8' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+  <style>
+    :root { color-scheme: dark; }
+    html, body { margin: 0; height: 100%; background: #0f172a; color: #e2e8f0; font: 13px/1.6 system-ui, "Noto Sans CJK SC", sans-serif; }
+    #scene { display: block; width: 100vw; height: 100vh; }
+    .topbar {
+      position: absolute; top: 14px; left: 14px; right: 14px;
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; pointer-events: none;
+    }
+    .topbar h1 { font-size: 16px; margin: 0 8px 0 0; font-weight: 600; }
+    .topbar .badge { font-size: 11px; color: #fbbf24; border: 1px solid rgba(251,191,36,.4); border-radius: 999px; padding: 1px 8px; }
+    #floor-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+    #floor-bar button, #view-btn {
+      pointer-events: auto; padding: 5px 12px; border-radius: 6px; cursor: pointer;
+      background: #1e293b; color: #e2e8f0; border: 1px solid #475569; font-size: 13px;
+    }
+    #floor-bar button.active { background: #0ea5e9; border-color: #0ea5e9; color: #04121f; }
+    #view-btn { margin-left: auto; }
+    .panel {
+      position: absolute; left: 14px; bottom: 14px; max-width: 460px;
+      background: rgba(15,23,42,.88); border: 1px solid #334155; border-radius: 8px;
+      padding: 8px 12px; font-size: 12.5px; color: #cbd5e1; pointer-events: none;
+    }
+    .panel strong { color: #7dd3fc; }
+    .link { position: absolute; right: 14px; bottom: 14px; font-size: 12px; }
+    .link a { color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
 
-      <header class="topbar">
-        <h1 class="title">正弘城 3D 数智商圈</h1>
-        <span class="subtitle">商场内 3D 导览地图</span>
-        <span class="badge" id="data-badge"></span>
-        <button id="dash-btn" type="button" class="dash-btn">经营看板</button>
-      </header>
+  <header class="topbar">
+    <h1>正弘城 3D 数智商圈</h1>
+    <span class="badge" id="badge"></span>
+    <div id="floor-bar"></div>
+    <button id="view-btn" type="button">切换到第一人称</button>
+  </header>
 
-      <nav class="floorbar" id="floor-bar" aria-label="楼层选择"></nav>
+  <div class="panel" id="panel"></div>
+  <div class="link"><a href="./legacy.html">旧演示（搜索 / 导览 / 看板）→</a></div>
 
-      <section class="sidebar">
-        <div class="search-row">
-          <input id="search-input" type="search" placeholder="搜店名 / 业态 / 楼层，如「火锅」" autocomplete="off" />
-          <button id="search-btn" type="button">搜索</button>
-        </div>
-        <div class="results" id="results"></div>
-        <div class="modes">
-          <button id="view-btn" type="button" class="mode-btn">切换到第一人称</button>
-          <button id="step-btn" type="button" class="mode-btn">讲解模式：关</button>
-          <button id="next-btn" type="button" class="mode-btn">下一步</button>
-          <button id="cut-btn" type="button" class="mode-btn">剖切：关</button>
-          <button id="entrance-btn" type="button" class="mode-btn">从入口出发</button>
-        </div>
-      </section>
-
-      <div class="hud-panel" id="panel">
-        <p class="dim">点击场景中的店铺查看详情</p>
-      </div>
-
-      <aside id="dashboard" class="dash-root" aria-label="经营决策看板"></aside>
-    </div>
-    <script type="module" src="/src/main.js"></script>
-  </body>
+  <script type="module" src="/src/planApp.js"></script>
+</body>
 </html>
